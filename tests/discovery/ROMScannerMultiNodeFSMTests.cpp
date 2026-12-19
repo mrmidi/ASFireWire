@@ -473,6 +473,55 @@ TEST(ROMScannerMultiNodeFSM, AutomaticTwoNodesCompletesOnce) {
     EXPECT_EQ(completedROMs.size(), 2u);
 }
 
+TEST(ROMScannerMultiNodeFSM, AutomaticScanReadsActiveRootBeforeSilentInactiveNode) {
+    MockAsyncSubsystem mockAsync;
+    SpeedPolicy speedPolicy;
+    ROMScannerParams params{};
+    params.maxInflight = 1;
+    unsigned rootSuccesses = 0;
+    unsigned completions = 0;
+    ROMScanner scanner(mockAsync, speedPolicy, params);
+
+    ROMScanRequest request{};
+    request.gen = Generation{3};
+    request.localNodeId = 1;
+    request.topology.generation = 3;
+    request.topology.localNodeId = 1;
+    request.topology.rootNodeId = 2;
+    request.topology.physical.nodes = {
+        {.physicalId = 0, .linkActive = false},
+        {.physicalId = 1, .linkActive = true, .isLocal = true},
+        {.physicalId = 2, .linkActive = true, .isRoot = true},
+    };
+    request.rootCapabilityCallback = [&](const auto& evidence) {
+        if (evidence.bibReadStatus == Role::RootBibReadStatus::Success) {
+            ++rootSuccesses;
+        }
+    };
+    ASSERT_TRUE(scanner.Start(request, [&](Generation, std::vector<ConfigROM> roms, bool busy) {
+        ++completions;
+        EXPECT_FALSE(busy);
+        ASSERT_EQ(roms.size(), 1u);
+        EXPECT_EQ(roms.front().nodeId, 2u);
+    }));
+
+    ASSERT_EQ(mockAsync.pendingReads_.size(), 1u);
+    ASSERT_EQ(mockAsync.pendingReads_.front().nodeId.value, 2u);
+    mockAsync.SimulateFullBIBSuccess(0, CreateStandardBIBWithCrcLength4());
+    mockAsync.SimulateReadSuccess(4, {0}); // Empty root directory.
+    EXPECT_EQ(rootSuccesses, 1u);
+    EXPECT_EQ(completions, 0u);
+
+    // The scan waits for the silent node's header, but does not retry it.
+    ASSERT_EQ(mockAsync.pendingReads_.size(), 6u);
+    EXPECT_EQ(mockAsync.pendingReads_.back().nodeId.value, 0u);
+    EXPECT_EQ(mockAsync.pendingReads_.back().speed, FwSpeed::S100);
+    EXPECT_EQ(mockAsync.pendingReads_.back().address.addressLo, ASFW::FW::ConfigROMAddr::kAddressLo);
+    mockAsync.FailRead(5);
+    EXPECT_EQ(mockAsync.pendingReads_.size(), 6u);
+    EXPECT_EQ(completions, 1u);
+}
+
 TEST(ROMScannerMultiNodeFSM, BusyBIBSetsBusyFlagAndRecovers) {
     MockAsyncSubsystem mockAsync;
     SpeedPolicy speedPolicy;
