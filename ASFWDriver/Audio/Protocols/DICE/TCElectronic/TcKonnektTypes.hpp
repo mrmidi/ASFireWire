@@ -7,7 +7,8 @@
 // vendor address space at DICE offset 0x00a01000. A segment is an array of
 // big-endian quadlets; each control is one field at a fixed byte offset in a
 // segment. Reference: snd-firewire-ctl-services, protocols/dice/src/tcelectronic.rs
-// (BASE_OFFSET, TcKonnektSegment) and tcelectronic/desktop.rs (Desktop Konnekt 6).
+// (BASE_OFFSET, TcKonnektSegment) and tcelectronic/desktop.rs (Desktop Konnekt 6),
+// read as a behavioural source; no code copied.
 //
 // A model is therefore data, not code: segment specs, field specs and the
 // groups the fields are shown in. The control model (TcKonnektControlModel.hpp)

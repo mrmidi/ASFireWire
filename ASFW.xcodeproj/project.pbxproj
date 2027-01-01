@@ -43,7 +43,6 @@
 		0FDC6DE86F0E711C25989FB6 /* DescriptorAccessor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D485F0921003035F8C08CBA8 /* DescriptorAccessor.cpp */; };
 		10484820A91479F362AD7462 /* ASFWMCPConsoleLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 174480C4D1A444127D63954F /* ASFWMCPConsoleLog.swift */; };
 		10B73F40CB366DF3C281DC3B /* BusResetHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E2821CE59289283CC8B6E0C /* BusResetHistoryView.swift */; };
-		11C1B3B2BBAEC5BE888946AA /* KonnektPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F067422A63AF863D0C66AFA7 /* KonnektPanelView.swift */; };
 		12AB4B03422ECFD47E7AD102 /* AudioConsoleStripToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F9B8764BE8AE8E156C53DD2 /* AudioConsoleStripToggle.swift */; };
 		137349409892FC35096C6A1F /* ASFWAudioDriverDirect.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D568F73A9A2ECDA0829AFF6A /* ASFWAudioDriverDirect.cpp */; };
 		1380131ECCC0E5C2114A8307 /* AudioLoudnessMeasurementSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF83E89DFC40C4B1B2AAB958 /* AudioLoudnessMeasurementSession.swift */; };
@@ -1733,7 +1732,6 @@
 		EFA374405CB437F912867561 /* RomExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RomExplorerView.swift; sourceTree = "<group>"; };
 		EFAEB42BC860B3F6CB47A598 /* DescriptorBuilder.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DescriptorBuilder.cpp; sourceTree = "<group>"; };
 		F00617EC942543212C6D4082 /* TargetReadinessGate.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TargetReadinessGate.cpp; sourceTree = "<group>"; };
-		F067422A63AF863D0C66AFA7 /* KonnektPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KonnektPanelView.swift; sourceTree = "<group>"; };
 		F06C0D84ACBCF88400842D73 /* DiagnosticsHandler.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DiagnosticsHandler.hpp; sourceTree = "<group>"; };
 		F06FCED7D624C555BD8F4EB5 /* IMidiReceiveWake.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IMidiReceiveWake.hpp; sourceTree = "<group>"; };
 		F133D63E4747AA23957E888F /* IAVCAudioConfigListener.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IAVCAudioConfigListener.hpp; sourceTree = "<group>"; };
@@ -2452,7 +2450,6 @@
 				5C9CB7FD7D277B18AC1ABA76 /* DiceReportView.swift */,
 				DC76494400DF6CF696BF6FBB /* DriverLogRow.swift */,
 				ADDC685CE0354DEC6F205B48 /* DVCaptureView.swift */,
-				F067422A63AF863D0C66AFA7 /* KonnektPanelView.swift */,
 				E0ACF327198028F1B5462DA0 /* LoggingSettingsView.swift */,
 				DA13AD2AD61D8F60C878BAA9 /* LoudnessHistoryView.swift */,
 				BC389C347FC4129A24CD6B55 /* MCPSettingsView.swift */,
@@ -4946,7 +4943,6 @@
 				1A2632C1A4F0C7F927DFD83C /* Item.swift in Sources */,
 				C07DCD725AE05F943F709CF4 /* KWeightBlockPipeline.swift in Sources */,
 				274803F2F56CD94098FFA5D1 /* KWeightBlocks.metal in Sources */,
-				11C1B3B2BBAEC5BE888946AA /* KonnektPanelView.swift in Sources */,
 				F9079357980132495EE8D5C0 /* LoggingSettingsView.swift in Sources */,
 				CC79DAA6DB3D879EE5AE7A1A /* LoudnessHistoryView.swift in Sources */,
 				8627DA75B13D2FDBF0F9240C /* MCPSettingsView.swift in Sources */,

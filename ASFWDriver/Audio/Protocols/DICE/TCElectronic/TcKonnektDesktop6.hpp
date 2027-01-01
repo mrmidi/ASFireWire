@@ -5,7 +5,8 @@
 //
 // Register layout: snd-firewire-ctl-services, protocols/dice/src/tcelectronic/desktop.rs
 // (Desktopk6Protocol segments) and runtime/dice/src/tcelectronic/desktopk6_model.rs
-// (ranges and dB scales). Groups follow the pages of TC Near: Mixer and Setup.
+// (value ranges), read as a behavioural source; no code copied. Offsets and dB
+// scales that differ from it were captured on hardware. Groups follow the pages of TC Near: Mixer and Setup.
 //
 // Not covered yet: the M40 reverb parameters shown on TC Near's Mixer page
 // (Hall/Room/Plate, pre-delay, decay, hi colour, mix, power) and the Setup
@@ -141,7 +142,8 @@ inline constexpr std::array kFields{
 
     // --- Setup page: Output -----------------------------------------------------------
     detail::Flag("Speaker Dim", Output, HwState, 12, AM::ParameterSemantic::Dim),
-    // -1000..-60 is -100.0..-6.0 dB (desktopk6_model.rs DIM_LEVEL_TLV).
+    // -1000..-60 in the same 0.1 dB steps as the levels: -100.0..-6.0 dB
+    // (desktopk6_model.rs DIM_LEVEL_TLV has the same range but maps it to -94..-6).
     FieldSpec{.name = "Speaker Dim Level", .group = Output, .segment = HwState, .byteOffset = 16,
               .codec = FieldCodec::Scalar, .semantic = AM::ParameterSemantic::Level,
               .rawMin = -1000, .rawMax = -60, .valueMin = -100.0, .valueMax = -6.0,
@@ -192,7 +194,8 @@ inline constexpr std::array kFields{
               .codec = FieldCodec::EnumIndex, .readOnly = true, .choices = kFireWireLed},
 };
 
-// desktop.rs DesktopMeter; -1000..0 is -100.0..0.0 dB (METER_TLV).
+// desktop.rs DesktopMeter; -1000..0 in 0.1 dB steps: -100.0..0.0 dB
+// (desktopk6_model.rs METER_TLV maps it to -94..0).
 inline constexpr std::array kMeters{
     MeterSpec{"Analog In 1", Meters, Meter, 0, -1000, 0, -100.0, 0.0},
     MeterSpec{"Analog In 2", Meters, Meter, 4, -1000, 0, -100.0, 0.0},

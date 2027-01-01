@@ -114,12 +114,7 @@ struct DeviceControlsContent: View {
         case .loaded(let snapshot):
             switch presentation {
             case .console: ControlConsoleView(snapshot: snapshot, model: model, scrolls: consoleScrolls)
-            case .parameters:
-                if snapshot.family == KonnektPanelView.family {
-                    KonnektPanelView(snapshot: snapshot, model: model)
-                } else {
-                    nodes(snapshot)
-                }
+            case .parameters: nodes(snapshot)
             }
         }
     }

@@ -8,7 +8,8 @@
 // rule and already come up as generic DICE). This class adds what TC Near did:
 // the vendor controls in the segment space at DICE 0x00a01000, described per
 // model by a table (TcKonnektDesktop6.hpp, ...).
-// Reference: snd-firewire-ctl-services protocols/dice/src/tcelectronic*.
+// Reference: snd-firewire-ctl-services protocols/dice/src/tcelectronic*
+// (read as a behavioural source; no code copied).
 
 #pragma once
 
