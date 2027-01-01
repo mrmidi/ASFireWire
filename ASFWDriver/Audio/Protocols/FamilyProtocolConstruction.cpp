@@ -9,6 +9,7 @@
 #include "DICE/Avid/AvidMboxProRouting.hpp"
 #include "DICE/Focusrite/SPro24DspProtocol.hpp"
 #include "DICE/TCAT/DICETcatProtocol.hpp"
+#include "DICE/TCElectronic/TcKonnektProtocol.hpp"
 #include "Oxford/Apogee/ApogeeDuetProtocol.hpp"
 #include "Fireworks/FireworksProtocol.hpp"
 #include "BeBoB/Phase88MixerData.hpp"
@@ -119,6 +120,18 @@ std::unique_ptr<IDeviceProtocol> CreateFamilyDeviceProtocol(
                         .frontPanelLedRewriteOffset =
                             DICE::Avid::MboxProRouting::kUILedStateOffset,
                     }, timerScheduler);
+            }
+            // TC Electronic Konnekt: generic TCAT streaming plus the vendor
+            // control segments TC Near used. Picked by GUID (OUI + product),
+            // so the units keep resolving through the generic DICE fallback.
+            if (DICE::TCElectronic::IsSupportedKonnektGuid(route.guid)) {
+                const auto* konnekt = DICE::TCElectronic::FindKonnektModel(
+                    (static_cast<uint32_t>(route.guid) >> 22U) & 0x3ffU);
+                ASFW_LOG(DICE, "Creating TcKonnektProtocol (%s) node=0x%04x unitOffset=%u",
+                         konnekt->name, nodeId, plan.unit.unitDirectoryOffset);
+                return std::make_unique<DICE::TCElectronic::TcKonnektProtocol>(
+                    *konnekt, busOps, busInfo, routeRegistry, route, irmClient,
+                    DICE::DriverKitWaitClock::Shared(), diceNotifications, timerScheduler);
             }
             ASFW_LOG(DICE,
                      "Creating generic DICETcatProtocol node=0x%04x unitOffset=%u",
