@@ -1052,6 +1052,50 @@ kern_return_t Call(UserClient::ControlsHandler& handler, kern_return_t (UserClie
 } // namespace ControlsE2E
 
 namespace {
+struct LiveOnlyProtocol final : ASFW::Audio::IDeviceProtocol, ASFW::Audio::Controls::IControlProvider {
+    size_t meters{1};
+    bool ready{true};
+    IOReturn Initialize() override { return kIOReturnSuccess; }
+    IOReturn Shutdown() override { return kIOReturnSuccess; }
+    const char* GetName() const override { return "live"; }
+    ASFW::Audio::Controls::IControlProvider* Controls() noexcept override { return this; }
+    std::optional<ASFW::Audio::Controls::ControlSnapshot> CopySnapshot() const override { return {}; }
+    void SetParameter(ASFW::AudioModel::ParameterId, const ASFW::AudioModel::ParameterValue&, Completion) override {}
+    IOReturn PollLive(ASFW::Audio::Controls::LiveControls& out) override {
+        if (!ready) return kIOReturnNotReady;
+        out.sample = 5;
+        out.meters.assign(meters, {ASFW::AudioModel::MeterId{7}, -12.5});
+        return kIOReturnSuccess;
+    }
+};
+}
+
+TEST(AvcGoldenTests, ControlsLiveIsOneUnpagedDocumentOrAClearError) {
+    using namespace ControlsE2E;
+    const auto protocol = std::make_shared<LiveOnlyProtocol>();
+    UserClient::ControlsHandler handler(nullptr, [&](uint64_t guid) {
+        return guid == 1 ? std::shared_ptr<ASFW::Audio::IDeviceProtocol>(protocol) : nullptr;
+    });
+    const auto live = &UserClient::ControlsHandler::GetControlLive;
+    std::vector<uint64_t> out;
+    OSData* data = nullptr;
+    ASSERT_EQ(Call(handler, live, {0, 1}, out, &data), kIOReturnSuccess);
+    ASSERT_NE(data, nullptr);
+    EXPECT_EQ(std::string(static_cast<const char*>(data->getBytesNoCopy()), data->getLength()),
+              "{\"schema\":\"asfw.controls.live.v1\",\"guid\":\"0x0000000000000001\",\"revision\":0,"
+              "\"sequence\":0,\"sample\":5,\"lastRead\":0,\"parameters\":[],\"meters\":[[7,-12.5]]}");
+    data->release();
+
+    EXPECT_EQ(Call(handler, live, {0}, out), kIOReturnBadArgument);
+    EXPECT_EQ(Call(handler, live, {0, 2}, out), kIOReturnUnsupported);
+    protocol->ready = false;
+    EXPECT_EQ(Call(handler, live, {0, 1}, out), kIOReturnNotReady);
+    protocol->ready = true;
+    protocol->meters = 1000; // more than one reply can carry
+    EXPECT_EQ(Call(handler, live, {0, 1}, out), kIOReturnNoSpace);
+}
+
+namespace {
 struct ControlChangeListener {
     std::vector<ASFW::Audio::Controls::ParameterChanged> events;
     ControlChangeListener() {

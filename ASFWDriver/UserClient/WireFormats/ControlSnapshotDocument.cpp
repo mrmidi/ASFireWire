@@ -66,6 +66,31 @@ void Decimal(Json& j, double value) {
     j.RawNumber(buffer);
 }
 
+void Value(Json& j, const AM::ParameterValue& parameter) {
+    std::visit([&](const auto& value) {
+        using V = std::decay_t<decltype(value)>;
+        if constexpr (std::is_same_v<V, bool>) j.Bool(value);
+        else if constexpr (std::is_same_v<V, double>) Decimal(j, value);
+        else if constexpr (std::is_same_v<V, int64_t>) j.RawNumber(std::to_string(value));
+        else j.Null();
+    }, parameter);
+}
+
+std::string GuidText(uint64_t guid) {
+    char text[24];
+    std::snprintf(text, sizeof(text), "0x%016llx", static_cast<unsigned long long>(guid));
+    return text;
+}
+
+const char* MeterSemanticName(AM::MeterSemantic semantic) {
+    switch (semantic) {
+        case AM::MeterSemantic::Level: return "level";
+        case AM::MeterSemantic::Peak: return "peak";
+        case AM::MeterSemantic::Unknown: break;
+    }
+    return "unknown";
+}
+
 void PortList(Json& j, const std::vector<AM::PortId>& ports) {
     j.Open('[');
     for (const auto port : ports) j.Number(port.value);
@@ -106,11 +131,9 @@ void Domain(Json& j, const AM::ParameterDomain& value) {
 std::string BuildControlSnapshotDocument(uint64_t guid, std::string_view family,
                                          const AM::Topology& topology, const AM::DeviceState& state, uint64_t sequence) {
     Json j;
-    char guidText[24];
-    std::snprintf(guidText, sizeof(guidText), "0x%016llx", static_cast<unsigned long long>(guid));
     j.Open('{');
     j.Key("schema").String(kControlSnapshotSchema);
-    j.Key("guid").String(guidText);
+    j.Key("guid").String(GuidText(guid));
     j.Key("family").String(family);
     j.Key("revision").Number(topology.revision);
     j.Key("sequence").Number(sequence);
@@ -213,14 +236,7 @@ std::string BuildControlSnapshotDocument(uint64_t guid, std::string_view family,
             j.Key("domainOverride"); Domain(j, *stateEntry->second.domainOverride);
         }
         if (const auto found = state.parameters.find(parameter.id); found != state.parameters.end() && !std::holds_alternative<AM::ActionDomain>(parameter.domain)) {
-            j.Key("value");
-            std::visit([&](const auto& value) {
-                using V = std::decay_t<decltype(value)>;
-                if constexpr (std::is_same_v<V, bool>) j.Bool(value);
-                else if constexpr (std::is_same_v<V, double>) Decimal(j, value);
-                else if constexpr (std::is_same_v<V, int64_t>) j.RawNumber(std::to_string(value));
-                else j.Null();
-            }, found->second.value);
+            j.Key("value"); Value(j, found->second.value);
             j.Key("origin").String(OriginName(found->second.origin));
         } else {
             j.Key("value").Null();
@@ -244,6 +260,48 @@ std::string BuildControlSnapshotDocument(uint64_t guid, std::string_view family,
         j.Key("applicable").Bool(true);
         j.Key("value"); if (type.selected) j.RawNumber(std::to_string(*type.selected)); else j.Null();
         j.Key("origin").String("derived"); j.Close('}');
+    }
+    j.Close(']');
+
+    j.Key("meters").Open('[');
+    for (const auto& meter : topology.meters) {
+        j.Open('{');
+        j.Key("id").Number(meter.id.value);
+        j.Key("name").String(meter.name);
+        j.Key("semantic").String(MeterSemanticName(meter.semantic));
+        j.Key("target").Open('{');
+        if (const auto* node = std::get_if<AM::NodeId>(&meter.target)) j.Key("node").Number(node->value);
+        else j.Key("port").Number(std::get<AM::PortId>(meter.target).value);
+        j.Close('}');
+        j.Key("domain"); Domain(j, meter.domain);
+        j.Close('}');
+    }
+    j.Close(']');
+    j.Close('}');
+    return j.Take();
+}
+
+std::string BuildControlLiveDocument(uint64_t guid, const ASFW::Audio::Controls::LiveControls& live) {
+    Json j;
+    j.Open('{');
+    j.Key("schema").String(kControlLiveSchema);
+    j.Key("guid").String(GuidText(guid));
+    j.Key("revision").Number(live.revision);
+    j.Key("sequence").Number(live.sequence);
+    j.Key("sample").Number(live.sample);
+    j.Key("lastRead").Number(static_cast<uint32_t>(live.lastRead));
+    j.Key("parameters").Open('[');
+    for (const auto& [id, value] : live.parameters) {
+        j.Open('[').Number(id.value);
+        Value(j, value);
+        j.Close(']');
+    }
+    j.Close(']');
+    j.Key("meters").Open('[');
+    for (const auto& [id, value] : live.meters) {
+        j.Open('[').Number(id.value);
+        Decimal(j, value);
+        j.Close(']');
     }
     j.Close(']');
     j.Close('}');

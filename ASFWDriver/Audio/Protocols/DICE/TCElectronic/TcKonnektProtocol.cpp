@@ -88,49 +88,55 @@ std::optional<Controls::ControlSnapshot> TcKonnektProtocol::CopySnapshot() const
 // Register I/O
 // ---------------------------------------------------------------------------
 
-void TcKonnektProtocol::ReadSegment(uint8_t segment, VoidCallback done) {
-    auto self = std::static_pointer_cast<TcKonnektProtocol>(weak_from_this().lock());
-    if (!self || segment >= model_.segments.size()) { done(kIOReturnNotReady); return; }
+struct TcKonnektProtocol::SegmentReadState {
+    std::vector<SegmentRead> reads;
+    size_t next{0};
+    std::vector<uint8_t> image;
+    uint8_t segment{0};
+    uint64_t epoch{0};
+    VoidCallback done;
+};
 
-    struct State {
-        std::vector<SegmentRead> reads;
-        size_t next{0};
-        std::vector<uint8_t> image;
-        uint8_t segment{0};
-        uint64_t epoch{0};
-        VoidCallback done;
-    };
-    auto state = std::make_shared<State>();
+void TcKonnektProtocol::ReadSegment(uint8_t segment, VoidCallback done) {
+    if (segment >= model_.segments.size()) { done(kIOReturnBadArgument); return; }
+    auto state = std::make_shared<SegmentReadState>();
     state->reads = SegmentReads(model_.segments[segment]);
     state->image.assign(model_.segments[segment].size, 0);
     state->segment = segment;
     state->epoch = controlsEpoch_;
     state->done = std::move(done);
+    ContinueSegmentRead(std::move(state));
+}
 
-    auto step = std::make_shared<std::function<void()>>();
-    *step = [self, state, step] {
-        if (state->epoch != self->controlsEpoch_) { state->done(kIOReturnAborted); return; }
-        if (state->next == state->reads.size()) {
-            self->images_[state->segment] = std::move(state->image);
-            state->done(kIOReturnSuccess);
-            return;
+// Only the pending bus callback owns the state, so it is freed with the last
+// read. (A std::function that captures itself would never be: polling would leak.)
+void TcKonnektProtocol::ContinueSegmentRead(std::shared_ptr<SegmentReadState> state) {
+    auto self = std::static_pointer_cast<TcKonnektProtocol>(weak_from_this().lock());
+    if (!self) { state->done(kIOReturnNotReady); return; }
+    if (state->epoch != controlsEpoch_) { state->done(kIOReturnAborted); return; }
+    if (state->next == state->reads.size()) {
+        auto& image = images_[state->segment];
+        if (image != state->image) {
+            image = std::move(state->image);
+            if (std::ranges::contains(model_.fields, state->segment, &FieldSpec::segment)) imagesChanged_ = true;
         }
-        const auto read = state->reads[state->next];
-        (void)self->tcat_.IO().ReadBlock(
-            MakeDICEAddress(read.diceOffset), read.size,
-            [self, state, step, read](Async::AsyncStatus status, std::span<const uint8_t> payload) {
-                if (status != Async::AsyncStatus::kSuccess || payload.size() < read.size) {
-                    state->done(status == Async::AsyncStatus::kSuccess
-                                    ? kIOReturnUnderrun
-                                    : Protocols::Ports::MapAsyncStatusToIOReturn(status));
-                    return;
-                }
-                std::copy_n(payload.begin(), read.size, state->image.begin() + read.imageOffset);
-                ++state->next;
-                (*step)();
-            });
-    };
-    (*step)();
+        state->done(kIOReturnSuccess);
+        return;
+    }
+    const auto read = state->reads[state->next];
+    (void)tcat_.IO().ReadBlock(
+        MakeDICEAddress(read.diceOffset), read.size,
+        [self, state, read](Async::AsyncStatus status, std::span<const uint8_t> payload) {
+            if (status != Async::AsyncStatus::kSuccess || payload.size() < read.size) {
+                state->done(status == Async::AsyncStatus::kSuccess
+                                ? kIOReturnUnderrun
+                                : Protocols::Ports::MapAsyncStatusToIOReturn(status));
+                return;
+            }
+            std::copy_n(payload.begin(), read.size, state->image.begin() + read.imageOffset);
+            ++state->next;
+            self->ContinueSegmentRead(state);
+        });
 }
 
 void TcKonnektProtocol::ReadSegments(std::vector<uint8_t> segments, VoidCallback done) {
@@ -192,6 +198,35 @@ void TcKonnektProtocol::Prepare(std::function<void(IOReturn)> done) {
         self->ReleaseControl();
         done(status);
     });
+}
+
+IOReturn TcKonnektProtocol::PollLive(Controls::LiveControls& out) {
+    if (!controlsReady_ || !snapshot_) return kIOReturnNotReady;
+    DecodeLiveControls(model_, images_, out);
+    out.revision = snapshot_->topology.revision;
+    out.sequence = snapshot_->sequence;
+    out.sample = liveSample_;
+    out.lastRead = liveStatus_;
+
+    // A write or a notification re-read goes first; the next poll tries again.
+    if (controlBusy_) return kIOReturnSuccess;
+    auto self = std::static_pointer_cast<TcKonnektProtocol>(weak_from_this().lock());
+    if (!self) return kIOReturnNotReady;
+    controlBusy_ = true;
+    const auto epoch = controlsEpoch_;
+    ReadSegments(LiveSegments(model_), [self, epoch](IOReturn status) {
+        if (epoch != self->controlsEpoch_) return;
+        self->liveStatus_ = status;
+        if (status == kIOReturnSuccess) {
+            ++self->liveSample_;
+            // Levels move on every read: only a changed field is worth a new snapshot and its events.
+            if (self->imagesChanged_) (void)self->CommitControls();
+            else for (auto& [id, level] : self->snapshot_->state.meters)
+                level = DecodeMeter(self->model_.meters[id.value - kKonnektMeterBase], self->images_);
+        }
+        self->ReleaseControl();
+    });
+    return kIOReturnSuccess;
 }
 
 void TcKonnektProtocol::SetParameter(AudioModel::ParameterId id,
@@ -264,6 +299,7 @@ bool TcKonnektProtocol::CommitControls() {
         ASFW_LOG_ERROR(DICE, "[TcKonnekt] %s control snapshot failed validation", model_.name);
         return false;
     }
+    imagesChanged_ = false;
     if (!snapshot_ || snapshot_->topology.revision != next.topology.revision) {
         const bool rebound = snapshot_.has_value();
         if (rebound) next.sequence = C::ControlNotifications::Shared().NextSequence();
@@ -322,6 +358,9 @@ void TcKonnektProtocol::ResetControls() {
     ++controlsEpoch_;
     controlBusy_ = false;
     images_ = MakeEmptyImages(model_);
+    imagesChanged_ = false;
+    liveSample_ = 0;
+    liveStatus_ = kIOReturnSuccess;
     auto waiters = std::move(controlWaiters_);
     controlWaiters_.clear();
     for (auto& waiter : waiters) waiter();

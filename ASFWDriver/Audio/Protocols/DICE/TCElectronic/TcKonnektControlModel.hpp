@@ -120,6 +120,36 @@ namespace detail {
     return AM::BooleanDomain{};
 }
 
+[[nodiscard]] inline double DecodeMeter(const MeterSpec& m, const SegmentImages& images) {
+    const auto raw = static_cast<int32_t>(LoadBE32(images.at(m.segment), m.byteOffset));
+    return detail::ScaleRaw(raw, m.rawMin, m.rawMax, m.valueMin, m.valueMax);
+}
+
+/// Segments to re-read while an app polls.
+[[nodiscard]] inline std::vector<uint8_t> LiveSegments(const ModelSpec& model) {
+    std::vector<uint8_t> out;
+    for (uint8_t i = 0; i < model.segments.size(); ++i) {
+        if (model.segments[i].live) out.push_back(i);
+    }
+    return out;
+}
+
+/// The fields and meters of the live segments. No names or domains: cheap enough to build per poll.
+inline void DecodeLiveControls(const ModelSpec& model, const SegmentImages& images, Controls::LiveControls& out) {
+    out.parameters.clear();
+    out.meters.clear();
+    for (size_t i = 0; i < model.fields.size(); ++i) {
+        const auto& f = model.fields[i];
+        if (model.segments[f.segment].live) out.parameters.emplace_back(ParameterIdFor(i), DecodeField(f, images));
+    }
+    for (size_t i = 0; i < model.meters.size(); ++i) {
+        const auto& m = model.meters[i];
+        if (!model.segments[m.segment].live) continue;
+        out.meters.emplace_back(AudioModel::MeterId{kKonnektMeterBase + static_cast<uint32_t>(i)},
+                                DecodeMeter(m, images));
+    }
+}
+
 /// Build the topology and state for one device from its segment images.
 [[nodiscard]] inline Controls::ControlSnapshot BuildKonnektControls(const ModelSpec& model,
                                                                     const SegmentImages& images,
@@ -155,8 +185,7 @@ namespace detail {
         t.meters.push_back({id, GroupNode(m.group), AM::MeterSemantic::Level,
                             AM::ScalarDomain{m.valueMin, m.valueMax, std::nullopt, AM::ScalarUnit::Decibels},
                             m.name});
-        const auto raw = static_cast<int32_t>(LoadBE32(images.at(m.segment), m.byteOffset));
-        s.meters.emplace(id, detail::ScaleRaw(raw, m.rawMin, m.rawMax, m.valueMin, m.valueMax));
+        s.meters.emplace(id, DecodeMeter(m, images));
     }
     return result;
 }

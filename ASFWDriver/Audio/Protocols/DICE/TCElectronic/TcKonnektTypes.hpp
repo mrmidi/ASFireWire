@@ -41,6 +41,7 @@ struct SegmentSpec {
     uint32_t size;       ///< Bytes, a multiple of 4.
     uint32_t notifyFlag; ///< Bit in the DICE notification word when the device changed it.
     bool writable;
+    bool live{false};    ///< Changes without the app asking: re-read while an app polls.
 };
 
 enum class FieldCodec : uint8_t {

@@ -41,6 +41,11 @@ public:
     /// kIOReturnUnsupported when the device has no control projection.
     kern_return_t GetControlSnapshot(IOUserClientMethodArguments* args);
 
+    /// scalarInput: guidHi, guidLo. structureOutput: the whole live document
+    /// (ControlSnapshotDocument.hpp), as of the last finished device read; the
+    /// call starts the next one. kIOReturnNotReady until the controls are read.
+    kern_return_t GetControlLive(IOUserClientMethodArguments* args);
+
     /// scalarInput: guidHi, guidLo, revision, parameterId, valueKind, valueBits.
     /// scalarOutput[0]: request id. Refusals (stale revision, unknown id, wrong
     /// kind, out of domain) return an error at once, before any bus traffic.

@@ -101,6 +101,32 @@ TEST(TcKonnektDesktop6, SnapshotIsValidAndDecodesValues) {
     EXPECT_NEAR(snap.state.meters.at(AM::MeterId{kKonnektMeterBase}), -9.4, 1e-9);
 }
 
+TEST(TcKonnektDesktop6, ReverbActiveIsAReadOnlyFlagAtTheCapturedAddress) {
+    auto images = SampleImages();
+    const auto& f = K6::kModel.fields[FieldNamed("Reverb Active")];
+    EXPECT_EQ(K6::kSegments[f.segment].offset + f.byteOffset, 0x201cU);
+    EXPECT_FALSE(std::get<bool>(DecodeField(f, images)));
+    Put(images, K6::Panel, 20, 1);
+    EXPECT_TRUE(std::get<bool>(DecodeField(f, images)));
+    EXPECT_FALSE(BuildKonnektWrite(K6::kModel, images, Id("Reverb Active"), false));
+}
+
+TEST(TcKonnektDesktop6, LiveControlsAreTheSurfaceTheHardwareStateAndTheMeters) {
+    EXPECT_EQ(LiveSegments(K6::kModel), (std::vector<uint8_t>{K6::HwState, K6::Panel, K6::Meter}));
+    ASFW::Audio::Controls::LiveControls live;
+    DecodeLiveControls(K6::kModel, SampleImages(), live);
+    const auto has = [&](const char* name) {
+        return std::ranges::contains(live.parameters, Id(name), [](const auto& entry) { return entry.first; });
+    };
+    EXPECT_TRUE(has("Scene"));
+    EXPECT_TRUE(has("Main Knob"));
+    EXPECT_TRUE(has("Reverb Active"));
+    EXPECT_FALSE(has("Mic 1 Level"));
+    EXPECT_FALSE(has("Stand Alone Sample Rate"));
+    ASSERT_EQ(live.meters.size(), K6::kMeters.size());
+    EXPECT_NEAR(live.meters[0].second, -9.4, 1e-9);
+}
+
 // Offsets captured on a Desktop Konnekt 6 (firmware 2.02) with TC Near and
 // konnekt-probe snapshot/diff. They differ from snd-firewire-ctl-services.
 TEST(TcKonnektDesktop6, DualInstOffsetsMatchHardwareCapture) {

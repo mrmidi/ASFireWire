@@ -31,6 +31,11 @@ std::optional<AM::ParameterValue> ControlService::ReadParameter(uint64_t guid, A
         if (InputTypeParameterId(type.router) == id && type.selected) return *type.selected;
     return {};
 }
+IOReturn ControlService::PollLive(uint64_t guid, LiveControls& out) const {
+    const auto protocol = lookup_ ? lookup_(guid) : nullptr;
+    auto* provider = protocol ? protocol->Controls() : nullptr;
+    return provider ? provider->PollLive(out) : kIOReturnUnsupported;
+}
 void ControlService::SetRoute(uint64_t guid, uint64_t revision, AM::NodeId node, AM::PortId output,
     std::optional<AM::PortId> input, IControlProvider::Completion done) const {
     const auto snapshot = CopySnapshot(guid);

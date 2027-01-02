@@ -85,6 +85,7 @@ public:
     Controls::IControlProvider* Controls() noexcept override { return this; }
     void Prepare(std::function<void(IOReturn)> done) override;
     [[nodiscard]] std::optional<Controls::ControlSnapshot> CopySnapshot() const override;
+    [[nodiscard]] IOReturn PollLive(Controls::LiveControls& out) override;
     void SetParameter(AudioModel::ParameterId id, const AudioModel::ParameterValue& value,
                       Completion done) override;
 
@@ -97,7 +98,10 @@ public:
 private:
     using VoidCallback = std::function<void(IOReturn)>;
 
+    struct SegmentReadState;
+
     void ReadSegment(uint8_t segment, VoidCallback done);
+    void ContinueSegmentRead(std::shared_ptr<SegmentReadState> state);
     void ReadSegments(std::vector<uint8_t> segments, VoidCallback done);
     void WriteQuadlets(std::vector<QuadletWrite> quadlets, VoidCallback done);
     bool CommitControls();
@@ -113,6 +117,9 @@ private:
 
     SegmentImages images_;
     std::optional<Controls::ControlSnapshot> snapshot_;
+    bool imagesChanged_{false}; ///< A field-bearing image differs from snapshot_.
+    uint64_t liveSample_{0};
+    IOReturn liveStatus_{kIOReturnSuccess};
     bool controlsReady_{false};
     bool controlBusy_{false};
     uint64_t controlsEpoch_{0};

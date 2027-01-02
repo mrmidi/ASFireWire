@@ -27,12 +27,14 @@ inline constexpr uint32_t kModelId = 0x000024; // dice.c: TC Electronic Desktop 
 
 enum Segment : uint8_t { HwState, Config, Mixer, Panel, Meter };
 
+// Live: what the unit's own knobs and buttons change, and the meters. The meter
+// segment has no notify flag, so reading it is the only way to follow it.
 inline constexpr std::array kSegments{
-    SegmentSpec{"hardware-state", 0x0008, 144, 0x00010000, true},
+    SegmentSpec{"hardware-state", 0x0008, 144, 0x00010000, true, true},
     SegmentSpec{"configuration", 0x0098, 32, 0x00020000, true},
     SegmentSpec{"mixer-state", 0x00b8, 688, 0x00040000, true},
-    SegmentSpec{"hardware-panel", 0x2008, 64, 0x00080000, true},
-    SegmentSpec{"hardware-meter", 0x20e4, 92, 0, false},
+    SegmentSpec{"hardware-panel", 0x2008, 64, 0x00080000, true, true},
+    SegmentSpec{"hardware-meter", 0x20e4, 92, 0, false, true},
 };
 
 enum Group : uint16_t {
@@ -190,6 +192,9 @@ inline constexpr std::array kFields{
               .codec = FieldCodec::Scalar, .readOnly = true,
               .rawMin = -1000, .rawMax = 0, .valueMin = -100.0, .valueMax = 0.0,
               .unit = AM::ScalarUnit::Decibels},
+    // Not in the Linux reference; captured on hardware: the unit's reverb on/off state.
+    FieldSpec{.name = "Reverb Active", .group = HardwarePanel, .segment = Panel, .byteOffset = 20,
+              .codec = FieldCodec::Bool, .readOnly = true},
     FieldSpec{.name = "FireWire LED", .group = HardwarePanel, .segment = Panel, .byteOffset = 36,
               .codec = FieldCodec::EnumIndex, .readOnly = true, .choices = kFireWireLed},
 };
