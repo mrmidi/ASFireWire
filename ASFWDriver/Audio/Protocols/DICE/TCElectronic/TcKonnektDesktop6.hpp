@@ -197,6 +197,14 @@ inline constexpr std::array kFields{
               .codec = FieldCodec::Bool, .readOnly = true},
     FieldSpec{.name = "FireWire LED", .group = HardwarePanel, .segment = Panel, .byteOffset = 36,
               .codec = FieldCodec::EnumIndex, .readOnly = true, .choices = kFireWireLed},
+    // Not in the Linux reference; captured on hardware with TC Near (macOS 12):
+    // the first panel quadlet (0x2008) counts presses of the PANEL button, which
+    // TC Near answered by showing or hiding its window. A reader compares two
+    // values; the first one it sees is only a starting point.
+    FieldSpec{.name = "Panel Button Presses", .group = HardwarePanel, .segment = Panel, .byteOffset = 0,
+              .codec = FieldCodec::Scalar, .readOnly = true,
+              .rawMin = 0, .rawMax = INT32_MAX, .valueMin = 0.0, .valueMax = double(INT32_MAX),
+              .unit = AM::ScalarUnit::Generic},
 };
 
 // desktop.rs DesktopMeter; -1000..0 in 0.1 dB steps: -100.0..0.0 dB

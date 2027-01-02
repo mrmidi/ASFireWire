@@ -111,6 +111,19 @@ TEST(TcKonnektDesktop6, ReverbActiveIsAReadOnlyFlagAtTheCapturedAddress) {
     EXPECT_FALSE(BuildKonnektWrite(K6::kModel, images, Id("Reverb Active"), false));
 }
 
+TEST(TcKonnektDesktop6, PanelButtonPressesIsAReadOnlyCountAtTheCapturedAddress) {
+    auto images = SampleImages();
+    const auto& f = K6::kModel.fields[FieldNamed("Panel Button Presses")];
+    EXPECT_EQ(K6::kSegments[f.segment].offset + f.byteOffset, 0x2008U);
+    Put(images, K6::Panel, 0, 0);
+    EXPECT_DOUBLE_EQ(std::get<double>(DecodeField(f, images)), 0.0);
+    Put(images, K6::Panel, 0, 17);
+    EXPECT_DOUBLE_EQ(std::get<double>(DecodeField(f, images)), 17.0);
+    Put(images, K6::Panel, 0, 123456);
+    EXPECT_DOUBLE_EQ(std::get<double>(DecodeField(f, images)), 123456.0);
+    EXPECT_FALSE(BuildKonnektWrite(K6::kModel, images, Id("Panel Button Presses"), 18.0));
+}
+
 TEST(TcKonnektDesktop6, LiveControlsAreTheSurfaceTheHardwareStateAndTheMeters) {
     EXPECT_EQ(LiveSegments(K6::kModel), (std::vector<uint8_t>{K6::HwState, K6::Panel, K6::Meter}));
     ASFW::Audio::Controls::LiveControls live;
@@ -121,6 +134,7 @@ TEST(TcKonnektDesktop6, LiveControlsAreTheSurfaceTheHardwareStateAndTheMeters) {
     EXPECT_TRUE(has("Scene"));
     EXPECT_TRUE(has("Main Knob"));
     EXPECT_TRUE(has("Reverb Active"));
+    EXPECT_TRUE(has("Panel Button Presses"));
     EXPECT_FALSE(has("Mic 1 Level"));
     EXPECT_FALSE(has("Stand Alone Sample Rate"));
     ASSERT_EQ(live.meters.size(), K6::kMeters.size());
