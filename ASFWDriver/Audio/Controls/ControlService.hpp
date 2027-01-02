@@ -15,6 +15,8 @@ public:
         : discovery_(discovery), lookup_(std::move(lookup)) {}
     [[nodiscard]] std::optional<ControlSnapshot> CopySnapshot(uint64_t guid) const;
     [[nodiscard]] std::optional<AudioModel::ParameterValue> ReadParameter(uint64_t guid, AudioModel::ParameterId) const;
+    /// IControlProvider::PollLive for `guid`; kIOReturnUnsupported without a provider.
+    [[nodiscard]] IOReturn PollLive(uint64_t guid, LiveControls& out) const;
     void SetRoute(uint64_t guid, uint64_t revision, AudioModel::NodeId, AudioModel::PortId,
                   std::optional<AudioModel::PortId>, IControlProvider::Completion) const;
     /// `active` reports whether the caller still waits for the answer. A write

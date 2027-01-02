@@ -118,6 +118,7 @@
 		310409E6EFA558BCA557F77A /* ApogeeVendorCodec.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D0E9BE99CAFCBEDAD1B11BEB /* ApogeeVendorCodec.cpp */; };
 		3125B234BDC6F30DF047EC94 /* ROMScanSessionDetails.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2091230AA237991CD12A881E /* ROMScanSessionDetails.cpp */; };
 		313F28505E424F8BA7480A7D /* ASFWMCPDiceRegisterMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64D812407770D49EEF46141F /* ASFWMCPDiceRegisterMap.swift */; };
+		317796CA4FF812DE555EC6F3 /* TcKonnektProtocol.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7C37AE2232F4A00D09AEC3E1 /* TcKonnektProtocol.cpp */; };
 		319CC4C54BFDF715B4F35C7C /* ASFWDriver.iig in Sources */ = {isa = PBXBuildFile; fileRef = 49272738AA5479B3357D6624 /* ASFWDriver.iig */; };
 		31A5F98B3E7B01E9B348D2DF /* DiagnosticsTextFormatter+Hardware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30AEC085823D6C50F1463AB4 /* DiagnosticsTextFormatter+Hardware.swift */; };
 		31EFCC287705BE0B4E97987D /* DriverExtensionPropertiesProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A2ABBDF6C14F2F71A2178F /* DriverExtensionPropertiesProbe.swift */; };
@@ -629,6 +630,7 @@
 		0417EE4C83805D8B15818D95 /* ASFWMCPCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASFWMCPCore.swift; sourceTree = "<group>"; };
 		04B1FC7E8371564DC286143F /* DirectInputWriter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DirectInputWriter.cpp; sourceTree = "<group>"; };
 		04C089BC80EC7D576CDB905A /* BeBoBShellCommandPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeBoBShellCommandPolicyTests.swift; sourceTree = "<group>"; };
+		04D62A49632A70AF5CD1AD24 /* TcKonnektDesktop6.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TcKonnektDesktop6.hpp; sourceTree = "<group>"; };
 		05AF1AA8FBA0D6F5052516C3 /* ConfigROMBuilderUsageTest.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConfigROMBuilderUsageTest.cpp; sourceTree = "<group>"; };
 		05EF910DC785152F72A6198A /* ControllerTypes.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ControllerTypes.hpp; sourceTree = "<group>"; };
 		05F04065BA3111F0115A11E2 /* PcmSlotCodec.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PcmSlotCodec.hpp; sourceTree = "<group>"; };
@@ -999,6 +1001,7 @@
 		542EC6084F613E11B6899ACE /* PayloadHandle.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PayloadHandle.hpp; sourceTree = "<group>"; };
 		5470A979030FEE276E814B89 /* RomModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RomModels.swift; sourceTree = "<group>"; };
 		5475791F8C5768FDDCFD1FFD /* TopologySpeed.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TopologySpeed.hpp; sourceTree = "<group>"; };
+		549164D5DDB371F567CF857E /* TcKonnektControlModel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TcKonnektControlModel.hpp; sourceTree = "<group>"; };
 		54B1D96FDA9ADC8812BE93C2 /* AsyncTraceCapture.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AsyncTraceCapture.cpp; sourceTree = "<group>"; };
 		54B6542DE708A2C200353C5C /* MCPToolDispatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPToolDispatchTests.swift; sourceTree = "<group>"; };
 		54DAAA081F30D7179136F708 /* ControlSnapshotDocument.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ControlSnapshotDocument.hpp; sourceTree = "<group>"; };
@@ -1193,6 +1196,7 @@
 		7A73DB72F38AE4D2E61907F8 /* MotuPayloadWriter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MotuPayloadWriter.cpp; sourceTree = "<group>"; };
 		7C1F80EB119F3DAC7AA95C43 /* MCPCmpToolsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPCmpToolsTests.swift; sourceTree = "<group>"; };
 		7C269EF508CFAF654ABF9C1A /* ASFWDriver.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ASFWDriver.entitlements; sourceTree = "<group>"; };
+		7C37AE2232F4A00D09AEC3E1 /* TcKonnektProtocol.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TcKonnektProtocol.cpp; sourceTree = "<group>"; };
 		7C3B58087537DAFE02B183CA /* BridgeCoInventory.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = BridgeCoInventory.cpp; sourceTree = "<group>"; };
 		7C3F7365A8D7469379CBE70E /* TopologyManager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TopologyManager.cpp; sourceTree = "<group>"; };
 		7C6E6B639FFA01B9719F0C9C /* Submitter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Submitter.cpp; sourceTree = "<group>"; };
@@ -1271,6 +1275,7 @@
 		8EF3F0759559A69BBCABA484 /* ResponseSender.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ResponseSender.cpp; sourceTree = "<group>"; };
 		8FB2E35051CCCFD3E4CD6E2F /* SystemLogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemLogsView.swift; sourceTree = "<group>"; };
 		8FD6309B5F470DF3B44CEFFB /* DiceClockChangeObserver.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DiceClockChangeObserver.hpp; sourceTree = "<group>"; };
+		8FD76891DBFEC8AFF7559652 /* TcKonnektTypes.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TcKonnektTypes.hpp; sourceTree = "<group>"; };
 		8FFC248C26AEF60A5184D251 /* StatusHandler.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = StatusHandler.cpp; sourceTree = "<group>"; };
 		9044ED76DD6A5121361A42ED /* IEEE1394.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IEEE1394.hpp; sourceTree = "<group>"; };
 		90A544A010383404CF8E4A65 /* AvcGraphBuilder.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AvcGraphBuilder.hpp; sourceTree = "<group>"; };
@@ -1317,6 +1322,7 @@
 		9A58ED4569ACF810003BFCFC /* AudioConstants.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = AudioConstants.hpp; sourceTree = "<group>"; };
 		9ABC4A951EE6C5BE29155255 /* DeviceRegistry.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = DeviceRegistry.hpp; sourceTree = "<group>"; };
 		9ABC85219BD439A63BEDAC2E /* HostDriverKitStubs.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = HostDriverKitStubs.hpp; sourceTree = "<group>"; };
+		9AC9D65372DFD38A460AA073 /* TcKonnektProtocol.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TcKonnektProtocol.hpp; sourceTree = "<group>"; };
 		9B3054DA6B7A26B3566EB0CC /* tone_io.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = tone_io.h; sourceTree = "<group>"; };
 		9B3D817968F8ABC98CB16D3C /* ControlNotifications.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ControlNotifications.hpp; sourceTree = "<group>"; };
 		9B5272ACFF47A7146FD9EC11 /* rtl_session.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rtl_session.c; sourceTree = "<group>"; };
@@ -2542,6 +2548,7 @@
 				601AA648247AF33963C7C0E1 /* Core */,
 				53F2273AB44D0AB0B8448001 /* Focusrite */,
 				259D29A48F5CD2E5DC8430CA /* TCAT */,
+				B3F739E9CD11987BD10D2962 /* TCElectronic */,
 			);
 			path = DICE;
 			sourceTree = "<group>";
@@ -3660,6 +3667,18 @@
 			path = Protocols;
 			sourceTree = "<group>";
 		};
+		B3F739E9CD11987BD10D2962 /* TCElectronic */ = {
+			isa = PBXGroup;
+			children = (
+				549164D5DDB371F567CF857E /* TcKonnektControlModel.hpp */,
+				04D62A49632A70AF5CD1AD24 /* TcKonnektDesktop6.hpp */,
+				7C37AE2232F4A00D09AEC3E1 /* TcKonnektProtocol.cpp */,
+				9AC9D65372DFD38A460AA073 /* TcKonnektProtocol.hpp */,
+				8FD76891DBFEC8AFF7559652 /* TcKonnektTypes.hpp */,
+			);
+			path = TCElectronic;
+			sourceTree = "<group>";
+		};
 		B5E7E13AA9FA19773ED98346 /* IRM */ = {
 			isa = PBXGroup;
 			children = (
@@ -4667,6 +4686,7 @@
 				40DC38C2F810F45E61A0C90B /* Syt.cpp in Sources */,
 				062F26E78E629E3FACA1176F /* TargetLifecycle.cpp in Sources */,
 				F94BB581316C251528D1A68D /* TargetReadinessGate.cpp in Sources */,
+				317796CA4FF812DE555EC6F3 /* TcKonnektProtocol.cpp in Sources */,
 				25F8C069ACF1EDA89A60E5CC /* TestHooks.cpp in Sources */,
 				27AC28259C0D51DDFCB875A4 /* TopologyHandler.cpp in Sources */,
 				EC2228AC9080547776C0B05E /* TopologyManager.cpp in Sources */,

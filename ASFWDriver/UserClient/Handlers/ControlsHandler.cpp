@@ -107,6 +107,21 @@ kern_return_t ControlsHandler::GetControlSnapshot(IOUserClientMethodArguments* a
     return kIOReturnSuccess;
 }
 
+kern_return_t ControlsHandler::GetControlLive(IOUserClientMethodArguments* args) {
+    if (!args || !args->scalarInput || args->scalarInputCount < 2) return kIOReturnBadArgument;
+    const uint64_t guid = GuidOf(args);
+    C::LiveControls live;
+    if (const auto status = C::ControlService(discovery_, lookup_).PollLive(guid, live); status != kIOReturnSuccess)
+        return status;
+    const auto document = Wire::BuildControlLiveDocument(guid, live);
+    if (document.size() > kMaxWireSize) return kIOReturnNoSpace;
+    OSData* data = OSData::withBytes(document.data(), static_cast<uint32_t>(document.size()));
+    if (!data) return kIOReturnNoMemory;
+    args->structureOutput = data;
+    args->structureOutputDescriptor = nullptr;
+    return kIOReturnSuccess;
+}
+
 kern_return_t ControlsHandler::SetControlParameter(IOUserClientMethodArguments* args) {
     if (!discovery_) return kIOReturnNotReady;
     if (!args || !args->scalarInput || args->scalarInputCount < 6 || !args->scalarOutput ||

@@ -473,6 +473,12 @@ add_protocols_test(OrpheusControlWriteTests
     "${ASFW_DRIVER_DIR}/Audio/Protocols/Prism/Orpheus/OrpheusVendorCodec.cpp"
 )
 
+# TC Electronic Konnekt control tables (segment layout, scaling, quadlet writes)
+add_protocols_test(TcKonnektControlModelTests
+    TcKonnektControlModelTests.cpp
+    "${ASFW_DRIVER_DIR}/Audio/Model/Topology/Validate.cpp"
+)
+
 
 
 # Digi 002/003 register codes, geometry and handshake values
