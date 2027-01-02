@@ -197,7 +197,7 @@ inline constexpr std::array kFields{
               .codec = FieldCodec::Bool, .readOnly = true},
     FieldSpec{.name = "FireWire LED", .group = HardwarePanel, .segment = Panel, .byteOffset = 36,
               .codec = FieldCodec::EnumIndex, .readOnly = true, .choices = kFireWireLed},
-    // Not in the Linux reference; captured on hardware with TC Near (macOS 12):
+    // desktop.rs DesktopPanel `panel_button_count`, confirmed on hardware (macOS 12):
     // the first panel quadlet (0x2008) counts presses of the PANEL button, which
     // TC Near answered by showing or hiding its window. A reader compares two
     // values; the first one it sees is only a starting point.
